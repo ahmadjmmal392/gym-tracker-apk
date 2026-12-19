@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متتبع الجيم التفاعلي - مدرب كسر الثبات AI</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.09);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.9rem; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .layout { display: grid; grid-template-columns: 390px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .body-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56,189,248,0.18); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+
+    .body-stage {
+      background: radial-gradient(circle at top, rgba(56,189,248,0.12), rgba(15,23,42,0.92));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 440px;
+    }
+    svg.human { width: 100%; max-width: 310px; height: auto; user-select: none; }
+    .muscle-part {
+      stroke: #0f172a;
+      stroke-width: 2;
+      cursor: pointer;
+      transition: fill 0.25s ease, stroke 0.2s ease, filter 0.2s ease;
+    }
+    .muscle-part:hover { filter: brightness(1.18); }
+    .muscle-part.active {
+      stroke: #ffffff;
+      stroke-width: 3;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.45));
+    }
+    .body-outline { fill: #1e293b; stroke: #475569; stroke-width: 2; }
+    .body-hint { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--card-2);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .muscle-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.active { outline: 2px solid #ffffff; }
+
+    .muscle-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .badge {
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0b1120;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 11px;
+      background: rgba(15,23,42,0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .next-rank-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .next-rank-box strong { color: #f8fafc; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .sets-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .sets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .sets-grid { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.93rem;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-ai { background: linear-gradient(90deg, #38bdf8, #a855f7); color: #ffffff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-edit {
+      background: rgba(245,158,11,0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245,158,11,0.35);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.35);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+    .ex-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ex-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .ex-chip.selected { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.12); }
+
+    .editing-banner {
+      display: none;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.4);
+      color: #fde68a;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+
+    .ai-output {
+      background: #0f172a;
+      border: 1px solid rgba(168,85,247,0.35);
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+    .ai-settings {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    th { color: var(--muted); font-weight: 700; }
+    .sets-pill {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      background: var(--card-2);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .empty { color: var(--muted); text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>متتبع الجيم التفاعلي</h1>
+        <p class="subtitle">ألوان رانك على الجسم، 3 عدّات لكل جولة، ومدرب ذكاء اصطناعي لكسر ثبات الأوزان.</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="exportBtn" class="btn-ghost">تصدير JSON</button>
+        <button type="button" id="importBtn" class="btn-ghost">استيراد JSON</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none;" />
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- جسم الإنسان التفاعلي -->
+      <div class="card">
+        <div class="body-tabs">
+          <button type="button" class="tab-btn active" id="frontTab">الواجهة الأمامية</button>
+          <button type="button" class="tab-btn" id="backTab">الواجهة الخلفية</button>
+        </div>
+
+        <div class="body-stage">
+          <svg id="frontBody" class="human" viewBox="0 0 260 500" aria-label="جسم الإنسان الأمامي">
+            <circle cx="130" cy="42" r="25" class="body-outline" />
+            <rect x="118" y="65" width="24" height="20" rx="6" class="body-outline" />
+            <path d="M72 95 Q130 78 188 95 L202 225 L168 242 L130 232 L92 242 L58 225 Z" class="body-outline" />
+            <ellipse cx="76" cy="112" rx="19" ry="23" class="muscle-part" data-muscle="الأكتاف" />
+            <ellipse cx="184" cy="112" rx="19" ry="23" class="muscle-part" data-muscle="الأكتاف" />
+            <path d="M94 98 Q112 94 128 106 L128 148 Q106 154 90 140 Z" class="muscle-part" data-muscle="الصدر" />
+            <path d="M166 98 Q148 94 132 106 L132 148 Q154 154 170 140 Z" class="muscle-part" data-muscle="الصدر" />
+            <rect x="108" y="156" width="19" height="22" rx="5" class="muscle-part" data-muscle="البطن" />
+            <rect x="133" y="156" width="19" height="22" rx="5" class="muscle-part" data-muscle="البطن" />
+            <rect x="109" y="183" width="18" height="22" rx="5" class="muscle-part" data-muscle="البطن" />
+            <rect x="133" y="183" width="18" height="22" rx="5" class="muscle-part" data-muscle="البطن" />
+            <rect x="111" y="210" width="16" height="20" rx="5" class="muscle-part" data-muscle="البطن" />
+            <rect x="133" y="210" width="16" height="20" rx="5" class="muscle-part" data-muscle="البطن" />
+            <path d="M58 134 L76 138 L66 216 L44 210 Z" class="muscle-part" data-muscle="الذراع" />
+            <path d="M202 134 L184 138 L194 216 L216 210 Z" class="muscle-part" data-muscle="الذراع" />
+            <path d="M44 216 L65 220 L54 294 L34 288 Z" class="body-outline" />
+            <path d="M216 216 L195 220 L206 294 L226 288 Z" class="body-outline" />
+            <path d="M90 245 L126 245 L121 368 L84 364 Z" class="muscle-part" data-muscle="الأرجل" />
+            <path d="M134 245 L170 245 L176 364 L139 368 Z" class="muscle-part" data-muscle="الأرجل" />
+            <path d="M86 376 L119 376 L114 475 L88 475 Z" class="muscle-part" data-muscle="الأرجل" />
+            <path d="M141 376 L174 376 L172 475 L146 475 Z" class="muscle-part" data-muscle="الأرجل" />
+          </svg>
+
+          <svg id="backBody" class="human" viewBox="0 0 260 500" style="display:none;" aria-label="جسم الإنسان الخلفي">
+            <circle cx="130" cy="42" r="25" class="body-outline" />
+            <rect x="118" y="65" width="24" height="20" rx="6" class="body-outline" />
+            <path d="M72 95 Q130 78 188 95 L202 225 L168 242 L130 232 L92 242 L58 225 Z" class="body-outline" />
+            <ellipse cx="76" cy="112" rx="19" ry="23" class="muscle-part" data-muscle="الأكتاف" />
+            <ellipse cx="184" cy="112" rx="19" ry="23" class="muscle-part" data-muscle="الأكتاف" />
+            <path d="M92 98 L168 98 L158 218 L130 232 L102 218 Z" class="muscle-part" data-muscle="الظهر" />
+            <path d="M58 134 L76 138 L66 216 L44 210 Z" class="muscle-part" data-muscle="الذراع" />
+            <path d="M202 134 L184 138 L194 216 L216 210 Z" class="muscle-part" data-muscle="الذراع" />
+            <path d="M44 216 L65 220 L54 294 L34 288 Z" class="body-outline" />
+            <path d="M216 216 L195 220 L206 294 L226 288 Z" class="body-outline" />
+            <path d="M90 245 L126 245 L121 368 L84 364 Z" class="muscle-part" data-muscle="الأرجل" />
+            <path d="M134 245 L170 245 L176 364 L139 368 Z" class="muscle-part" data-muscle="الأرجل" />
+            <ellipse cx="101" cy="418" rx="15" ry="38" class="muscle-part" data-muscle="الأرجل" />
+            <ellipse cx="159" cy="418" rx="15" ry="38" class="muscle-part" data-muscle="الأرجل" />
+          </svg>
+        </div>
+
+        <div class="body-hint">اضغط على أي عضلة في الجسم أو من الأزرار:</div>
+        <div class="muscle-pills" id="musclePills"></div>
+        <div class="legend" id="rankLegend"></div>
+      </div>
+
+      <!-- تفاصيل العضلة + إدخال 3 عدّات + مدرب AI + السجل -->
+      <div>
+        <div class="card">
+          <div class="muscle-header">
+            <div>
+              <h2 id="activeMuscleTitle" style="margin:0; font-size:1.3rem;">الأرجل</h2>
+              <div id="rankSubtext" class="subtitle" style="margin:2px 0 0;">جاري الحساب...</div>
+            </div>
+            <span id="activeRankBadge" class="badge">Unranked</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div id="activeProgressBar" class="progress-bar" style="width:0%"></div>
+          </div>
+
+          <div id="nextRankPlan" class="next-rank-box"></div>
+
+          <div style="margin-top:8px;">
+            <label>تمارين هذه العضلة (اضغط للاختيار السريع):</label>
+            <div id="muscleExercisesChips" class="ex-list"></div>
+          </div>
+
+          <div id="editingBanner" class="editing-banner">
+            أنت الآن في وضع <strong>تعديل جولة</strong>. عدّل الوزن أو العدّات الثلاث ثم اضغط "حفظ التعديل".
+          </div>
+
+          <form id="workoutForm">
+            <input type="hidden" id="editId" value="" />
+            <div class="form-grid">
+              <div>
+                <label for="exerciseSelect">التمرين</label>
+                <select id="exerciseSelect" required></select>
+              </div>
+              <div id="customExerciseWrap" style="display:none;">
+                <label for="customExercise">اسم تمرين مخصص</label>
+                <input id="customExercise" type="text" placeholder="اكتب اسم التمرين" />
+              </div>
+              <div>
+                <label for="weight">الوزن (كجم)</label>
+                <input id="weight" type="number" step="0.5" min="0" placeholder="مثال: 60" required />
+              </div>
+              <div>
+                <label for="date">التاريخ</label>
+                <input id="date" type="date" required />
+              </div>
+            </div>
+
+            <div class="sets-box">
+              <label style="margin-bottom:8px; color:var(--text); font-weight:700;">العدّات (3 خانات منفصلة)</label>
+              <div class="sets-grid">
+                <div>
+                  <label for="rep1">العدة 1</label>
+                  <input id="rep1" type="number" min="0" placeholder="مثال: 8" required />
+                </div>
+                <div>
+                  <label for="rep2">العدة 2</label>
+                  <input id="rep2" type="number" min="0" placeholder="مثال: 10" required />
+                </div>
+                <div>
+                  <label for="rep3">العدة 3</label>
+                  <input id="rep3" type="number" min="0" placeholder="مثال: 20" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" id="submitBtn" class="btn-primary">حفظ الجولة</button>
+              <button type="button" id="cancelEditBtn" class="btn-ghost" style="display:none;">إلغاء التعديل</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- مدرب الذكاء الاصطناعي لكسر الثبات -->
+        <div class="card">
+          <div class="muscle-header">
+            <h3 style="margin:0; font-size:1.08rem;">مدرب كسر الثبات (AI Coach)</h3>
+            <button type="button" id="toggleAiSettings" class="btn-ghost" style="padding:6px 10px; font-size:0.8rem;">إعدادات API (اختياري)</button>
+          </div>
+          <label for="aiQuestion">اسأل المدرب ليش عالق على الوزن وشو تعمل لكسره:</label>
+          <textarea id="aiQuestion" placeholder="مثال: علقت على 60 كجم في الديدليفت ومش قادر أزيد، شو أعمل؟"></textarea>
+          <div class="actions">
+            <button type="button" id="askAiBtn" class="btn-ai">حلّل ثباتي وأعطني خطة</button>
+            <button type="button" id="quickPlateauBtn" class="btn-ghost">نصيحة سريعة للعضلة الحالية</button>
+          </div>
+
+          <div id="aiSettingsBox" class="ai-settings">
+            <label for="openaiKey">مفتاح OpenAI API (اختياري - يُحفظ محلياً فقط، وإذا تركته فاضياً يعمل التحليل المحلي)</label>
+            <input id="openaiKey" type="password" placeholder="sk-..." />
+          </div>
+
+          <div id="aiOutput" class="ai-output">اسألني عن أي تمرين عالق فيه، وسأحلل آخر أوزانك وعدّاتك الثلاث لأعطيك خطة لكسر الثبات.</div>
+        </div>
+
+        <div class="card">
+          <div class="muscle-header">
+            <h3 style="margin:0; font-size:1.08rem;">سجل جولات هذه العضلة</h3>
+            <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+              <input type="checkbox" id="showAllMuscles" style="width:auto;" />
+              عرض كل العضلات
+            </label>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>العضلة</th>
+                  <th>التمرين</th>
+                  <th>الوزن</th>
+                  <th>العدّات (1 / 2 / 3)</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gym_body_tracker_v6";
+    const API_KEY_STORAGE = "gym_ai_api_key_v1";
+
+    const RANK_COLORS = {
+      Unranked: "#475569",
+      Iron:     "#94a3b8",
+      Bronze:   "#d97706",
+      Silver:   "#e2e8f0",
+      Gold:     "#facc15",
+      Platinum: "#38bdf8",
+      Elite:    "#c084fc"
+    };
+
+    const EXERCISES_BY_MUSCLE = {
+      "الأرجل": [
+        "Squat", "Leg Press", "Romanian Deadlift", "Walking Lunge",
+        "Leg Curl (Makine)", "Standing Calf Raise", "Deadlift (Hafif)",
+        "Bulgarian Split Squat", "Goblet Squat", "Hip Thrust",
+        "Leg Extension (Makine)", "Seated Calf Raise"
+      ],
+      "الظهر": [
+        "Dumbbell Row", "Lat Pulldown (Makine)", "Seated Cable Row",
+        "Seated Row (Makine)", "Cable Face Pull"
+      ],
+      "الصدر": [
+        "Şınav (Diz Üstü)", "Incline Push Up", "Dumbbell Bench Press",
+        "Push Up", "Dumbbell Fly"
+      ],
+      "الأكتاف": [
+        "Shoulder Press (Dumbbell)", "Dumbbell Shoulder Press"
+      ],
+      "الذراع": [
+        "Biceps Curl (Dumbbell)", "Triceps Pushdown",
+        "Hammer Curl", "Overhead Triceps Extension"
+      ],
+      "البطن": [
+        "Plank", "Crunch", "Leg Raise"
+      ]
+    };
+
+    const MUSCLE_TIERS = {
+      "الأرجل": [
+        { name: "Unranked", min: 0 }, { name: "Iron", min: 1 }, { name: "Bronze", min: 40 },
+        { name: "Silver", min: 70 }, { name: "Gold", min: 100 }, { name: "Platinum", min: 130 }, { name: "Elite", min: 160 }
+      ],
+      "الظهر": [
+        { name: "Unranked", min: 0 }, { name: "Iron", min: 1 }, { name: "Bronze", min: 25 },
+        { name: "Silver", min: 45 }, { name: "Gold", min: 65 }, { name: "Platinum", min: 85 }, { name: "Elite", min: 110 }
+      ],
+      "الصدر": [
+        { name: "Unranked", min: 0 }, { name: "Iron", min: 1 }, { name: "Bronze", min: 20 },
+        { name: "Silver", min: 35 }, { name: "Gold", min: 55 }, { name: "Platinum", min: 75 }, { name: "Elite", min: 100 }
+      ],
+      "الأكتاف": [
+        { name: "Unranked", min: 0 }, { name: "Iron", min: 1 }, { name: "Bronze", min: 15 },
+        { name: "Silver", min: 28 }, { name: "Gold", min: 42 }, { name: "Platinum", min: 58 }, { name: "Elite", min: 75 }
+      ],
+      "الذراع": [
+        { name: "Unranked", min: 0 }, { name: "Iron", min: 1 }, { name: "Bronze", min: 12 },
+        { name: "Silver", min: 22 }, { name: "Gold", min: 34 }, { name: "Platinum", min: 48 }, { name: "Elite", min: 65 }
+      ],
+      "البطن": [
+        { name: "Unranked", min: 0 }, { name: "Iron", min: 1 }, { name: "Bronze", min: 10 },
+        { name: "Silver", min: 20 }, { name: "Gold", min: 35 }, { name: "Platinum", min: 50 }, { name: "Elite", min: 70 }
+      ]
+    };
+
+    const MUSCLES = Object.keys(EXERCISES_BY_MUSCLE);
+    let currentMuscle = "الأرجل";
+
+    const frontTab = document.getElementById("frontTab");
+    const backTab = document.getElementById("backTab");
+    const frontBody = document.getElementById("frontBody");
+    const backBody = document.getElementById("backBody");
+    const musclePills = document.getElementById("musclePills");
+    const rankLegend = document.getElementById("rankLegend");
+    const activeMuscleTitle = document.getElementById("activeMuscleTitle");
+    const activeRankBadge = document.getElementById("activeRankBadge");
+    const activeProgressBar = document.getElementById("activeProgressBar");
+    const rankSubtext = document.getElementById("rankSubtext");
+    const nextRankPlan = document.getElementById("nextRankPlan");
+    const muscleExercisesChips = document.getElementById("muscleExercisesChips");
+
+    const form = document.getElementById("workoutForm");
+    const editIdInput = document.getElementById("editId");
+    const editingBanner = document.getElementById("editingBanner");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const exerciseSelect = document.getElementById("exerciseSelect");
+    const customExerciseWrap = document.getElementById("customExerciseWrap");
+    const customExerciseInput = document.getElementById("customExercise");
+    const weightInput = document.getElementById("weight");
+    const dateInput = document.getElementById("date");
+    const rep1Input = document.getElementById("rep1");
+    const rep2Input = document.getElementById("rep2");
+    const rep3Input = document.getElementById("rep3");
+    const showAllMuscles = document.getElementById("showAllMuscles");
+    const logsBody = document.getElementById("logsBody");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+
+    const aiQuestion = document.getElementById("aiQuestion");
+    const askAiBtn = document.getElementById("askAiBtn");
+    const quickPlateauBtn = document.getElementById("quickPlateauBtn");
+    const aiOutput = document.getElementById("aiOutput");
+    const toggleAiSettings = document.getElementById("toggleAiSettings");
+    const aiSettingsBox = document.getElementById("aiSettingsBox");
+    const openaiKeyInput = document.getElementById("openaiKey");
+
+    dateInput.valueAsDate = new Date();
+    openaiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || "";
+
+    toggleAiSettings.addEventListener("click", () => {
+      aiSettingsBox.style.display = aiSettingsBox.style.display === "block" ? "none" : "block";
+    });
+    openaiKeyInput.addEventListener("change", () => {
+      localStorage.setItem(API_KEY_STORAGE, openaiKeyInput.value.trim());
+    });
+
+    rankLegend.innerHTML = Object.entries(RANK_COLORS)
+      .map(([name, color]) => `<span class="legend-item"><span class="dot" style="background:${color}"></span>${name}</span>`)
+      .join("");
+
+    frontTab.addEventListener("click", () => {
+      frontTab.classList.add("active"); backTab.classList.remove("active");
+      frontBody.style.display = "block"; backBody.style.display = "none";
+    });
+    backTab.addEventListener("click", () => {
+      backTab.classList.add("active"); frontTab.classList.remove("active");
+      backBody.style.display = "block"; frontBody.style.display = "none";
+    });
+
+    document.querySelectorAll(".muscle-part").forEach(el => {
+      el.addEventListener("click", () => selectMuscle(el.dataset.muscle));
+    });
+
+    musclePills.innerHTML = MUSCLES
+      .map(m => `<button type="button" class="pill" data-muscle="${m}"><span class="dot" data-pill-dot="${m}"></span>${m}</button>`)
+      .join("");
+    musclePills.querySelectorAll(".pill").forEach(btn => {
+      btn.addEventListener("click", () => selectMuscle(btn.dataset.muscle));
+    });
+
+    exerciseSelect.addEventListener("change", () => {
+      customExerciseWrap.style.display = exerciseSelect.value === "__CUSTOM__" ? "block" : "none";
+      renderChips();
+    });
+    showAllMuscles.addEventListener("change", renderLogs);
+
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function getMuscleRankData(muscle, allLogs) {
+      const logs = allLogs.filter(l => l.muscle === muscle);
+      const maxWeight = logs.length ? Math.max(...logs.map(l => Number(l.weight) || 0)) : 0;
+      const tiers = MUSCLE_TIERS[muscle] || MUSCLE_TIERS["الصدر"];
+
+      let idx = 0;
+      for (let i = 0; i < tiers.length; i++) {
+        if (maxWeight >= tiers[i].min) idx = i;
+      }
+      const current = tiers[idx];
+      const next = tiers[idx + 1] || null;
+      const color = RANK_COLORS[current.name] || RANK_COLORS.Unranked;
+      return { logs, maxWeight, current, next, color };
+    }
+
+    function paintBodyColors(allLogs) {
+      MUSCLES.forEach(muscle => {
+        const { color } = getMuscleRankData(muscle, allLogs);
+        document.querySelectorAll(`.muscle-part[data-muscle="${muscle}"]`).forEach(part => {
+          part.style.fill = color;
+          part.classList.toggle("active", muscle === currentMuscle);
+        });
+        const pill = musclePills.querySelector(`.pill[data-muscle="${muscle}"]`);
+        if (pill) {
+          pill.classList.toggle("active", muscle === currentMuscle);
+          const dot = pill.querySelector("[data-pill-dot]");
+          if (dot) dot.style.background = color;
+        }
+      });
+    }
+
+    function selectMuscle(muscle, keepExercise = "") {
+      currentMuscle = muscle;
+      activeMuscleTitle.textContent = muscle;
+      populateExercises(muscle, keepExercise);
+      renderChips();
+      renderRankAndPlan();
+      renderLogs();
+    }
+
+    function populateExercises(muscle, selected = "") {
+      const list = EXERCISES_BY_MUSCLE[muscle] || [];
+      exerciseSelect.innerHTML =
+        list.map(ex => `<option value="${escapeAttr(ex)}">${escapeHtml(ex)}</option>`).join("") +
+        `<option value="__CUSTOM__">تمرين مخصص</option>`;
+
+      if (selected && list.includes(selected)) {
+        exerciseSelect.value = selected;
+        customExerciseWrap.style.display = "none";
+        customExerciseInput.value = "";
+      } else if (selected) {
+        exerciseSelect.value = "__CUSTOM__";
+        customExerciseWrap.style.display = "block";
+        customExerciseInput.value = selected;
+      } else {
+        exerciseSelect.selectedIndex = 0;
+        customExerciseWrap.style.display = "none";
+        customExerciseInput.value = "";
+      }
+    }
+
+    function renderChips() {
+      const list = EXERCISES_BY_MUSCLE[currentMuscle] || [];
+      muscleExercisesChips.innerHTML = list.map(ex => {
+        const active = exerciseSelect.value === ex ? "selected" : "";
+        return `<button type="button" class="ex-chip ${active}" data-ex="${escapeAttr(ex)}">${escapeHtml(ex)}</button>`;
+      }).join("");
+      muscleExercisesChips.querySelectorAll(".ex-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          exerciseSelect.value = chip.dataset.ex;
+          customExerciseWrap.style.display = "none";
+          renderChips();
+        });
+      });
+    }
+
+    function renderRankAndPlan() {
+      const allLogs = loadLogs();
+      paintBodyColors(allLogs);
+      const { logs, maxWeight, current, next, color } = getMuscleRankData(currentMuscle, allLogs);
+      activeRankBadge.textContent = current.name;
+      activeRankBadge.style.background = color;
+      activeProgressBar.style.background = color;
+
+      if (!next) {
+        activeProgressBar.style.width = "100%";
+        rankSubtext.innerHTML = `أعلى وزن: <strong>${maxWeight} كجم</strong> — وصلت لأعلى رانك!`;
+        nextRankPlan.innerHTML = `<strong>حافظ على مستواك:</strong> ثبّت أوزانك في 3 مجموعات نظيفة وحسّن التحكم.`;
+        return;
+      }
+
+      const diff = Math.max(0, +(next.min - maxWeight).toFixed(1));
+      const span = Math.max(1, next.min - current.min);
+      const pct = Math.min(100, Math.max(0, Math.round(((maxWeight - current.min) / span) * 100)));
+      activeProgressBar.style.width = pct + "%";
+      rankSubtext.innerHTML = `أعلى وزن: <strong>${maxWeight} كجم</strong> • الرانك التالي: <strong>${next.name}</strong> (${next.min} كجم)`;
+
+      const lastSets = logs.length && Array.isArray(logs[0].sets) ? logs[0].sets : null;
+      const setsTip = lastSets
+        ? `آخر 3 عدّات لك: <strong>${lastSets.join(" / ")}</strong>.`
+        : `سجّل أول جولة بـ 3 عدّات لتفعيل خطة أدق.`;
+      const stepJump = diff > 10 ? 5 : 2.5;
+
+      nextRankPlan.innerHTML = `
+        <strong>عشان تطلع من ${current.name} إلى ${next.name}:</strong><br>
+        • لازم تزيد <strong>${diff} كجم</strong> على أعلى وزن مسجّل.<br>
+        • خطة الجلسة القادمة: زد <strong>${stepJump} كجم</strong> تدريجياً، و${setsTip}
+      `;
+    }
+
+    function generateLocalPlateauAdvice(questionText) {
+      const allLogs = loadLogs();
+      const { logs, maxWeight, current, next } = getMuscleRankData(currentMuscle, allLogs);
+      const selectedEx = exerciseSelect.value === "__CUSTOM__" ? (customExerciseInput.value.trim() || "تمرين مخصص") : exerciseSelect.value;
+      const exLogs = logs.filter(l => l.exercise === selectedEx);
+      const latest = exLogs[0] || logs[0];
+
+      const lines = [
+        `تحليل ${currentMuscle} (${selectedEx}) — الرانك الحالي: ${current.name}${next ? ` | الهدف التالي: ${next.name} (${next.min} كجم)` : ""}`
+      ];
+
+      if (!latest) {
+        lines.push("• ما عندك جولات مسجلة بعد لهذا التمرين. ابدأ بجلسة تأسيسية بوزن مريح وسجّل 3 عدّات.");
+        lines.push("• قاعدة كسر الثبات: لا تقفز بالوزن فجأة؛ زد العدّات أولاً ثم ارفع الوزن 2.5–5 كجم.");
+        return lines.join("\n");
+      }
+
+      const sets = Array.isArray(latest.sets) ? latest.sets : [0, 0, 0];
+      const [r1, r2, r3] = sets;
+      const avg = ((r1 + r2 + r3) / 3).toFixed(1);
+
+      lines.push(`• آخر وزن مسجّل: ${latest.weight} كجم | العدّات: ${r1} / ${r2} / ${r3} (المتوسط: ${avg})`);
+
+      if (r1 - r3 >= 6) {
+        lines.push("• ملاحظة هبوط حاد في العدة الثالثة: احتمال كبير إنك تضغط بقوة في أول عدة وتفقد النفس أو الراحة قصيرة. ارفع الراحة بين المجموعات إلى 2–3 دقائق.");
+      } else if (r1 >= 12 && r2 >= 12 && r3 >= 12) {
+        lines.push("• عدّاتك الثلاث ممتازة وجاهزة للترقية: ارفع الوزن بمقدار 2.5 إلى 5 كجم في الجلسة القادمة.");
+      } else {
+        lines.push("• استخدم Double Progression: ثبّت الوزن الحالي حتى توصل 3 مجموعات متقاربة في مدى 10–12 عدة، ثم ارفع الوزن.");
+      }
+
+      if (next) {
+        const diff = Math.max(0, +(next.min - maxWeight).toFixed(1));
+        lines.push(`• للوصول لـ ${next.name} تحتاج +${diff} كجم على أعلى وزن مسجّل؛ جرّب أسبوع Deload (خفّف الوزن 15–20% وركّز على التكنيك) إذا استمر الثبات أسبوعين.`);
+      }
+
+      if (questionText.trim()) {
+        lines.push(`• بخصوص سؤالك ("${questionText.trim()}"): تأكد من النوم الكافي، البروتين، وتسخين المفاصل قبل الجولات الثقيلة.`);
+      }
+
+      return lines.join("\n");
+    }
+
+    async function askCoach() {
+      const q = aiQuestion.value.trim();
+      const apiKey = openaiKeyInput.value.trim();
+
+      if (!apiKey) {
+        aiOutput.textContent = generateLocalPlateauAdvice(q);
+        return;
+      }
+
+      aiOutput.textContent = "جاري تحليل بياناتك مع الذكاء الاصطناعي...";
+      const allLogs = loadLogs();
+      const { logs, maxWeight, current, next } = getMuscleRankData(currentMuscle, allLogs);
+      const recent = logs.slice(0, 5);
+
+      try {
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            messages: [
+              {
+                role: "system",
+                content: "أنت مدرب قوة عملي ومختصر باللغة العربية. أعطِ خطة واضحة لكسر ثبات الأوزان بناءً على بيانات اللاعب."
+              },
+              {
+                role: "user",
+                content: `العضلة: ${currentMuscle}. الرانك: ${current.name}. أعلى وزن: ${maxWeight}. التالي: ${next ? next.name + " (" + next.min + " كجم)" : "الأعلى"}. آخر الجولات: ${JSON.stringify(recent)}. السؤال: ${q || "كيف أكسر الثبات؟"}`
+              }
+            ]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content;
+        aiOutput.textContent = reply || generateLocalPlateauAdvice(q);
+      } catch {
+        aiOutput.textContent = "تعذر الاتصال بـ API، تم عرض التحليل المحلي:\n\n" + generateLocalPlateauAdvice(q);
+      }
+    }
+
+    askAiBtn.addEventListener("click", askCoach);
+    quickPlateauBtn.addEventListener("click", () => {
+      aiOutput.textContent = generateLocalPlateauAdvice("");
+    });
+
+    function renderLogs() {
+      const all = loadLogs();
+      const rows = showAllMuscles.checked ? all : all.filter(l => l.muscle === currentMuscle);
+      if (!rows.length) {
+        logsBody.innerHTML = `<tr><td colspan="6" class="empty">لا توجد جولات مسجلة بعد.</td></tr>`;
+        return;
+      }
+      logsBody.innerHTML = rows.map(item => {
+        const sets = Array.isArray(item.sets) ? item.sets : [item.reps || 0, 0, 0];
+        return `
+          <tr>
+            <td>${item.date}</td>
+            <td>${escapeHtml(item.muscle)}</td>
+            <td>${escapeHtml(item.exercise)}</td>
+            <td><strong>${item.weight}</strong> كجم</td>
+            <td><span class="sets-pill">${sets[0]} • ${sets[1]} • ${sets[2]}</span></td>
+            <td style="white-space:nowrap;">
+              <button class="btn-edit" onclick="startEdit('${item.id}')">تعديل</button>
+              <button class="btn-danger" onclick="deleteLog('${item.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.startEdit = function(id) {
+      const item = loadLogs().find(l => l.id === id);
+      if (!item) return;
+      editIdInput.value = item.id;
+      weightInput.value = item.weight;
+      dateInput.value = item.date;
+      const sets = Array.isArray(item.sets) ? item.sets : [0, 0, 0];
+      rep1Input.value = sets[0] ?? 0;
+      rep2Input.value = sets[1] ?? 0;
+      rep3Input.value = sets[2] ?? 0;
+      editingBanner.style.display = "block";
+      submitBtn.textContent = "حفظ التعديل";
+      submitBtn.className = "btn-success";
+      cancelEditBtn.style.display = "inline-block";
+      selectMuscle(item.muscle, item.exercise);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function resetForm() {
+      editIdInput.value = "";
+      editingBanner.style.display = "none";
+      submitBtn.textContent = "حفظ الجولة";
+      submitBtn.className = "btn-primary";
+      cancelEditBtn.style.display = "none";
+      weightInput.value = "";
+      rep1Input.value = "";
+      rep2Input.value = "";
+      rep3Input.value = "";
+      customExerciseInput.value = "";
+      customExerciseWrap.style.display = "none";
+      dateInput.valueAsDate = new Date();
+    }
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    window.deleteLog = function(id) {
+      saveLogs(loadLogs().filter(l => l.id !== id));
+      if (editIdInput.value === id) resetForm();
+      renderRankAndPlan();
+      renderLogs();
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const exercise = exerciseSelect.value === "__CUSTOM__" ? customExerciseInput.value.trim() : exerciseSelect.value;
+      if (!exercise) { alert("اكتب اسم التمرين المخصص."); return; }
+      const entryData = {
+        muscle: currentMuscle,
+        exercise,
+        weight: parseFloat(weightInput.value),
+        date: dateInput.value,
+        sets: [parseInt(rep1Input.value, 10) || 0, parseInt(rep2Input.value, 10) || 0, parseInt(rep3Input.value, 10) || 0]
+      };
+      const logs = loadLogs();
+      const editingId = editIdInput.value;
+      if (editingId) saveLogs(logs.map(l => l.id === editingId ? { ...l, ...entryData } : l));
+      else saveLogs([{ id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6), ...entryData }, ...logs]);
+      resetForm();
+      renderRankAndPlan();
+      renderLogs();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadLogs(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gym-body-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          saveLogs(parsed);
+          renderRankAndPlan();
+          renderLogs();
+          alert("تم الاستيراد بنجاح.");
+        } catch { alert("ملف JSON غير صالح."); }
+      };
+      reader.readAsText(file);
+      importFile.value = "";
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function escapeAttr(str) { return escapeHtml(str).replace(/"/g, "&quot;"); }
+
+    selectMuscle(currentMuscle);
+  </script>
+</body>
+</html>
