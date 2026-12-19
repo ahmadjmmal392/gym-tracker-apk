@@ -1,0 +1,8 @@
+{
+  "appId": "com.gymtracker.app",
+  "appName": "متتبع الجيم",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
